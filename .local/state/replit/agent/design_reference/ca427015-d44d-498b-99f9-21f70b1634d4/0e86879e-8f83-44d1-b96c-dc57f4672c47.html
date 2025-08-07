@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MegaConstrucciones - Sistema de Recursos Humanos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                colors: {
+                    'corporate-blue': '#1e40af',
+                    'corporate-light': '#3b82f6',
+                    'construction-orange': '#f59e0b',
+                    'slate-gray': '#64748b'
+                },
+                fontFamily: {
+                    'inter': ['Inter', 'sans-serif']
+                }
+            }
+        }
+    };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="bg-gray-50 font-inter">
+    
+    <!-- @COMPONENT: LoginPage [initial auth screen] -->
+    <div id="loginPage" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-corporate-blue to-corporate-light py-12 px-4 sm:px-6 lg:px-8">
+        <div class="max-w-md w-full space-y-8 bg-white rounded-xl shadow-2xl p-8">
+            <div class="text-center">
+                <i class="fas fa-hard-hat text-6xl text-construction-orange mb-4"></i>
+                <h1 class="text-3xl font-bold text-gray-900">MegaConstrucciones</h1>
+                <p class="mt-2 text-sm text-slate-gray">Sistema de Recursos Humanos</p>
+            </div>
+            
+            <form class="mt-8 space-y-6" data-mock="true">
+                <div class="space-y-4">
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700">Correo Electrónico</label>
+                        <input 
+                            id="email" 
+                            name="email" 
+                            type="email" 
+                            data-mock="true"
+                            placeholder="ejemplo@megaconstrucciones.com"
+                            class="mt-1 block w-full px-3 py-3 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-corporate-blue focus:border-corporate-blue"
+                        />
+                    </div>
+                    <div>
+                        <label for="password" class="block text-sm font-medium text-gray-700">Contraseña</label>
+                        <input 
+                            id="password" 
+                            name="password" 
+                            type="password" 
+                            data-mock="true"
+                            placeholder="••••••••"
+                            class="mt-1 block w-full px-3 py-3 border border-gray-300 rounded-lg shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-corporate-blue focus:border-corporate-blue"
+                        />
+                    </div>
+                </div>
+                
+                <button 
+                    type="submit" 
+                    data-event="click:handleLogin"
+                    data-implementation="Should validate credentials and redirect to appropriate dashboard"
+                    class="group relative w-full flex justify-center py-3 px-4 border border-transparent text-sm font-medium rounded-lg text-white bg-corporate-blue hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-corporate-blue transition-colors"
+                >
+                    <i class="fas fa-sign-in-alt mr-2"></i>
+                    Iniciar Sesión
+                </button>
+            </form>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: LoginPage -->
+
+    <!-- @COMPONENT: EmployeeDashboard [employee self-service portal] -->
+    <div id="employeeDashboard" class="hidden min-h-screen bg-gray-50">
+        <!-- Navigation Header -->
+        <nav class="bg-white shadow-sm border-b border-gray-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-16">
+                    <div class="flex items-center">
+                        <i class="fas fa-hard-hat text-2xl text-construction-orange mr-3"></i>
+                        <h1 class="text-xl font-semibold text-gray-900">MegaConstrucciones</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-sm text-slate-gray" data-bind="user.name">Juan Pérez</span>
+                        <!-- Employee profile photo placeholder -->
+                        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=100&h=100" alt="Perfil de empleado" class="w-8 h-8 rounded-full object-cover" data-mock-image="true" />
+                        <button data-event="click:logout" class="text-slate-gray hover:text-gray-900">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="max-w-7xl mx-auto py-6 sm:px-6 lg:px-8">
+            <!-- Welcome Section -->
+            <div class="bg-white rounded-lg shadow p-6 mb-6">
+                <h2 class="text-2xl font-bold text-gray-900 mb-2">Bienvenido, <span data-bind="user.name">Juan Pérez</span></h2>
+                <p class="text-slate-gray">Puesto: <span data-bind="user.position" class="font-medium">Ingeniero Civil</span></p>
+            </div>
+
+            <!-- Quick Actions Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
+                <div class="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow cursor-pointer" data-event="click:openCertificateRequest">
+                    <div class="flex items-center">
+                        <i class="fas fa-certificate text-2xl text-corporate-blue mr-4"></i>
+                        <div>
+                            <h3 class="font-semibold text-gray-900">Carta Laboral</h3>
+                            <p class="text-sm text-slate-gray">Solicitar certificado</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow cursor-pointer" data-event="click:openIDRequest">
+                    <div class="flex items-center">
+                        <i class="fas fa-id-card text-2xl text-construction-orange mr-4"></i>
+                        <div>
+                            <h3 class="font-semibold text-gray-900">Carnet</h3>
+                            <p class="text-sm text-slate-gray">Solicitar carnet</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow cursor-pointer" data-event="click:openPayroll">
+                    <div class="flex items-center">
+                        <i class="fas fa-money-bill-wave text-2xl text-green-600 mr-4"></i>
+                        <div>
+                            <h3 class="font-semibold text-gray-900">Planilla</h3>
+                            <p class="text-sm text-slate-gray">Ver pagos</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-sm p-6 hover:shadow-md transition-shadow cursor-pointer" data-event="click:openVacationRequest">
+                    <div class="flex items-center">
+                        <i class="fas fa-calendar-alt text-2xl text-blue-600 mr-4"></i>
+                        <div>
+                            <h3 class="font-semibold text-gray-900">Vacaciones</h3>
+                            <p class="text-sm text-slate-gray">Solicitar permisos</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Requests -->
+            <div class="bg-white rounded-lg shadow p-6 mb-6">
+                <h3 class="text-lg font-semibold text-gray-900 mb-4">Solicitudes Recientes</h3>
+                <div class="space-y-3">
+                    <!-- @MAP: recentRequests.map(request => ( -->
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg" data-mock="true">
+                        <div class="flex items-center">
+                            <i class="fas fa-certificate text-corporate-blue mr-3"></i>
+                            <div>
+                                <p class="font-medium text-gray-900" data-bind="request.type">Carta Laboral</p>
+                                <p class="text-sm text-slate-gray" data-bind="request.date">15/03/2024</p>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800" data-bind="request.status">
+                            Pendiente
+                        </span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg" data-mock="true">
+                        <div class="flex items-center">
+                            <i class="fas fa-id-card text-construction-orange mr-3"></i>
+                            <div>
+                                <p class="font-medium text-gray-900" data-bind="request.type">Carnet de Empleado</p>
+                                <p class="text-sm text-slate-gray" data-bind="request.date">12/03/2024</p>
+                            </div>
+                        </div>
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-800" data-bind="request.status">
+                            Aprobado
+                        </span>
+                    </div>
+                    <!-- @END_MAP )) -->
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: EmployeeDashboard -->
+
+    <!-- @COMPONENT: HRDashboard [HR admin portal] -->
+    <div id="hrDashboard" class="hidden min-h-screen bg-gray-50">
+        <!-- Navigation Header -->
+        <nav class="bg-white shadow-sm border-b border-gray-200">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between h-16">
+                    <div class="flex items-center">
+                        <i class="fas fa-hard-hat text-2xl text-construction-orange mr-3"></i>
+                        <h1 class="text-xl font-semibold text-gray-900">MegaConstrucciones - Panel HR</h1>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <span class="text-sm text-slate-gray" data-bind="user.name">María García - HR</span>
+                        <!-- HR profile photo placeholder -->
+                        <img src="https://pixabay.com/get/g775a5ddee0afcd7d0cb90b1f663cfdbf8f9ba77b76d9f261c9586f1bf11d8c2dc8f8e1a78933497e419e1893ee1b7b5906fa3ddf7a818edfc8ba2af39d7347fa_1280.jpg" alt="Perfil HR" class="w-8 h-8 rounded-full object-cover" data-mock-image="true" />
+                        <button data-event="click:logout" class="text-slate-gray hover:text-gray-900">
+                            <i class="fas fa-sign-out-alt"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </nav>
+
+        <div class="flex">
+            <!-- Sidebar Navigation -->
+            <div class="w-64 bg-white shadow-sm min-h-screen">
+                <nav class="mt-8">
+                    <div class="px-4 space-y-2">
+                        <a href="#" data-event="click:showOverview" class="bg-corporate-blue text-white group flex items-center px-3 py-2 text-sm font-medium rounded-md">
+                            <i class="fas fa-tachometer-alt mr-3"></i>
+                            Resumen
+                        </a>
+                        <a href="#" data-event="click:showEmployees" class="text-gray-700 hover:bg-gray-100 group flex items-center px-3 py-2 text-sm font-medium rounded-md">
+                            <i class="fas fa-users mr-3"></i>
+                            Empleados
+                        </a>
+                        <a href="#" data-event="click:showRequests" class="text-gray-700 hover:bg-gray-100 group flex items-center px-3 py-2 text-sm font-medium rounded-md">
+                            <i class="fas fa-clipboard-list mr-3"></i>
+                            Solicitudes
+                        </a>
+                        <a href="#" data-event="click:showReports" class="text-gray-700 hover:bg-gray-100 group flex items-center px-3 py-2 text-sm font-medium rounded-md">
+                            <i class="fas fa-chart-bar mr-3"></i>
+                            Reportes
+                        </a>
+                    </div>
+                </nav>
+            </div>
+
+            <!-- Main Content -->
+            <div class="flex-1 p-8">
+                <!-- HR Dashboard Overview -->
+                <div id="hrOverview">
+                    <h2 class="text-2xl font-bold text-gray-900 mb-6">Panel de Control - Recursos Humanos</h2>
+                    
+                    <!-- Statistics Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <div class="flex items-center">
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-slate-gray">Total Empleados</p>
+                                    <p class="text-2xl font-bold text-gray-900" data-bind="stats.totalEmployees">247</p>
+                                </div>
+                                <i class="fas fa-users text-2xl text-corporate-blue"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <div class="flex items-center">
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-slate-gray">Solicitudes Pendientes</p>
+                                    <p class="text-2xl font-bold text-gray-900" data-bind="stats.pendingRequests">15</p>
+                                </div>
+                                <i class="fas fa-clock text-2xl text-yellow-500"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <div class="flex items-center">
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-slate-gray">En Vacaciones</p>
+                                    <p class="text-2xl font-bold text-gray-900" data-bind="stats.onVacation">23</p>
+                                </div>
+                                <i class="fas fa-calendar-alt text-2xl text-blue-500"></i>
+                            </div>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <div class="flex items-center">
+                                <div class="flex-1">
+                                    <p class="text-sm font-medium text-slate-gray">Nuevas Contrataciones</p>
+                                    <p class="text-2xl font-bold text-gray-900" data-bind="stats.newHires">8</p>
+                                </div>
+                                <i class="fas fa-user-plus text-2xl text-green-500"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Section -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">Solicitudes por Mes</h3>
+                            <canvas id="requestsChart" width="400" height="200"></canvas>
+                        </div>
+
+                        <div class="bg-white rounded-lg shadow p-6">
+                            <h3 class="text-lg font-semibold text-gray-900 mb-4">Empleados por Departamento</h3>
+                            <canvas id="departmentsChart" width="400" height="200"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="bg-white rounded-lg shadow p-6">
+                        <h3 class="text-lg font-semibold text-gray-900 mb-4">Actividad Reciente</h3>
+                        <div class="space-y-4">
+                            <!-- @MAP: recentActivity.map(activity => ( -->
+                            <div class="flex items-start space-x-3" data-mock="true">
+                                <i class="fas fa-user-plus text-green-500 mt-1"></i>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900" data-bind="activity.description">Carlos Rodríguez se unió al departamento de Ingeniería</p>
+                                    <p class="text-xs text-slate-gray" data-bind="activity.time">Hace 2 horas</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3" data-mock="true">
+                                <i class="fas fa-clipboard-check text-blue-500 mt-1"></i>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900" data-bind="activity.description">Solicitud de carta laboral aprobada para Ana López</p>
+                                    <p class="text-xs text-slate-gray" data-bind="activity.time">Hace 4 horas</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start space-x-3" data-mock="true">
+                                <i class="fas fa-calendar-alt text-purple-500 mt-1"></i>
+                                <div>
+                                    <p class="text-sm font-medium text-gray-900" data-bind="activity.description">Luis Martínez solicitó vacaciones del 20-25 de marzo</p>
+                                    <p class="text-xs text-slate-gray" data-bind="activity.time">Hace 6 horas</p>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: HRDashboard -->
+
+    <!-- @COMPONENT: EmployeeProfile [employee profile management form] -->
+    <div id="employeeProfileModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-11/12 max-w-2xl shadow-lg rounded-md bg-white">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">Perfil del Empleado</h3>
+                <button data-event="click:closeProfile" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form class="space-y-6" data-mock="true">
+                <!-- Photo Upload Section -->
+                <div class="flex items-center space-x-6">
+                    <!-- Current employee photo placeholder -->
+                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=150&h=150" alt="Foto del empleado" class="w-24 h-24 rounded-full object-cover" data-mock-image="true" data-implementation="Use FileUpload component here" />
+                    <div>
+                        <button type="button" class="bg-corporate-blue hover:bg-blue-700 text-white px-4 py-2 rounded-md text-sm font-medium">
+                            <i class="fas fa-camera mr-2"></i>Cambiar Foto
+                        </button>
+                        <p class="text-xs text-slate-gray mt-1">JPG, PNG hasta 2MB</p>
+                    </div>
+                </div>
+
+                <!-- Personal Information -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Nombre Completo</label>
+                        <input 
+                            type="text" 
+                            data-bind="employee.fullName"
+                            placeholder="Juan Pérez González"
+                            data-mock="true"
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-corporate-blue focus:border-corporate-blue"
+                        />
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Puesto</label>
+                        <input 
+                            type="text" 
+                            data-bind="employee.position"
+                            placeholder="Ingeniero Civil"
+                            data-mock="true"
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-corporate-blue focus:border-corporate-blue"
+                        />
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Email</label>
+                        <input 
+                            type="email" 
+                            data-bind="employee.email"
+                            placeholder="juan.perez@megaconstrucciones.com"
+                            data-mock="true"
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-corporate-blue focus:border-corporate-blue"
+                        />
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Teléfono</label>
+                        <input 
+                            type="tel" 
+                            data-bind="employee.phone"
+                            placeholder="(506) 8888-8888"
+                            data-mock="true"
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-corporate-blue focus:border-corporate-blue"
+                        />
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Departamento</label>
+                        <select 
+                            data-bind="employee.department"
+                            data-mock="true"
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-corporate-blue focus:border-corporate-blue"
+                        >
+                            <option value="">Seleccionar departamento</option>
+                            <option value="ingenieria">Ingeniería</option>
+                            <option value="construccion">Construcción</option>
+                            <option value="administracion">Administración</option>
+                            <option value="rrhh">Recursos Humanos</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Fecha de Ingreso</label>
+                        <input 
+                            type="date" 
+                            data-bind="employee.startDate"
+                            data-mock="true"
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-corporate-blue focus:border-corporate-blue"
+                        />
+                    </div>
+                </div>
+
+                <!-- Address Information -->
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Dirección</label>
+                    <textarea 
+                        rows="3" 
+                        data-bind="employee.address"
+                        placeholder="Dirección completa del empleado"
+                        data-mock="true"
+                        class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-corporate-blue focus:border-corporate-blue"
+                    ></textarea>
+                </div>
+
+                <!-- Emergency Contact -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Contacto de Emergencia</label>
+                        <input 
+                            type="text" 
+                            data-bind="employee.emergencyContact"
+                            placeholder="Nombre del contacto"
+                            data-mock="true"
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-corporate-blue focus:border-corporate-blue"
+                        />
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700">Teléfono de Emergencia</label>
+                        <input 
+                            type="tel" 
+                            data-bind="employee.emergencyPhone"
+                            placeholder="(506) 7777-7777"
+                            data-mock="true"
+                            class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-corporate-blue focus:border-corporate-blue"
+                        />
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex justify-end space-x-3 pt-6">
+                    <button 
+                        type="button" 
+                        data-event="click:closeProfile"
+                        class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+                    >
+                        Cancelar
+                    </button>
+                    <button 
+                        type="submit" 
+                        data-event="click:saveProfile"
+                        data-implementation="Should validate form and save employee data"
+                        class="px-4 py-2 bg-corporate-blue hover:bg-blue-700 text-white rounded-md text-sm font-medium"
+                    >
+                        <i class="fas fa-save mr-2"></i>Guardar Perfil
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: EmployeeProfile -->
+
+    <!-- @COMPONENT: RequestModals [various request forms] -->
+    <!-- Certificate Request Modal -->
+    <div id="certificateRequestModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-11/12 max-w-md shadow-lg rounded-md bg-white">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">Solicitar Carta Laboral</h3>
+                <button data-event="click:closeCertificateRequest" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form class="space-y-4" data-mock="true">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Motivo de la solicitud</label>
+                    <textarea 
+                        rows="3" 
+                        placeholder="Especifique el motivo para la carta laboral..."
+                        data-mock="true"
+                        class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-corporate-blue focus:border-corporate-blue"
+                    ></textarea>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Fecha requerida</label>
+                    <input 
+                        type="date" 
+                        data-mock="true"
+                        class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-corporate-blue focus:border-corporate-blue"
+                    />
+                </div>
+                
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button 
+                        type="button" 
+                        data-event="click:closeCertificateRequest"
+                        class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+                    >
+                        Cancelar
+                    </button>
+                    <button 
+                        type="submit" 
+                        data-event="click:submitCertificateRequest"
+                        data-implementation="Should validate and submit certificate request"
+                        class="px-4 py-2 bg-corporate-blue hover:bg-blue-700 text-white rounded-md text-sm font-medium"
+                    >
+                        Enviar Solicitud
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ID Card Request Modal -->
+    <div id="idRequestModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-11/12 max-w-md shadow-lg rounded-md bg-white">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">Solicitar Carnet</h3>
+                <button data-event="click:closeIdRequest" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <form class="space-y-4" data-mock="true">
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Tipo de carnet</label>
+                    <select 
+                        data-mock="true"
+                        class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-corporate-blue focus:border-corporate-blue"
+                    >
+                        <option value="">Seleccionar tipo</option>
+                        <option value="nuevo">Carnet nuevo</option>
+                        <option value="reposicion">Reposición por pérdida</option>
+                        <option value="renovacion">Renovación</option>
+                    </select>
+                </div>
+                
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Observaciones</label>
+                    <textarea 
+                        rows="3" 
+                        placeholder="Detalles adicionales sobre la solicitud..."
+                        data-mock="true"
+                        class="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-corporate-blue focus:border-corporate-blue"
+                    ></textarea>
+                </div>
+                
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button 
+                        type="button" 
+                        data-event="click:closeIdRequest"
+                        class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+                    >
+                        Cancelar
+                    </button>
+                    <button 
+                        type="submit" 
+                        data-event="click:submitIdRequest"
+                        data-implementation="Should validate and submit ID card request"
+                        class="px-4 py-2 bg-corporate-blue hover:bg-blue-700 text-white rounded-md text-sm font-medium"
+                    >
+                        Enviar Solicitud
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Payroll View Modal -->
+    <div id="payrollModal" class="hidden fixed inset-0 bg-gray-600 bg-opacity-50 overflow-y-auto h-full w-full z-50">
+        <div class="relative top-20 mx-auto p-5 border w-11/12 max-w-2xl shadow-lg rounded-md bg-white">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold text-gray-900">Consulta de Planilla</h3>
+                <button data-event="click:closePayroll" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <div class="space-y-4">
+                <div class="flex justify-between items-center">
+                    <label class="block text-sm font-medium text-gray-700">Seleccionar período</label>
+                    <select 
+                        data-mock="true"
+                        class="border-gray-300 rounded-md shadow-sm focus:ring-corporate-blue focus:border-corporate-blue"
+                    >
+                        <option value="2024-03">Marzo 2024</option>
+                        <option value="2024-02">Febrero 2024</option>
+                        <option value="2024-01">Enero 2024</option>
+                    </select>
+                </div>
+                
+                <!-- Payroll Details -->
+                <div class="bg-gray-50 rounded-lg p-4">
+                    <h4 class="font-semibold text-gray-900 mb-3">Detalles de Planilla - Marzo 2024</h4>
+                    <div class="space-y-2">
+                        <div class="flex justify-between">
+                            <span class="text-slate-gray">Salario Base:</span>
+                            <span class="font-medium" data-bind="payroll.baseSalary">₡850,000.00</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-gray">Horas Extra:</span>
+                            <span class="font-medium" data-bind="payroll.overtime">₡45,000.00</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-gray">Bonificaciones:</span>
+                            <span class="font-medium text-green-600" data-bind="payroll.bonuses">₡25,000.00</span>
+                        </div>
+                        <hr class="my-2">
+                        <div class="flex justify-between">
+                            <span class="text-slate-gray">Seguro Social:</span>
+                            <span class="font-medium text-red-600" data-bind="payroll.socialSecurity">-₡85,000.00</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-slate-gray">Impuesto sobre la Renta:</span>
+                            <span class="font-medium text-red-600" data-bind="payroll.taxes">-₡42,500.00</span>
+                        </div>
+                        <hr class="my-2">
+                        <div class="flex justify-between text-lg font-bold">
+                            <span>Total Neto:</span>
+                            <span class="text-green-600" data-bind="payroll.netSalary">₡792,500.00</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="flex justify-end space-x-3 pt-4">
+                    <button 
+                        data-event="click:downloadPaystub"
+                        data-implementation="Should generate and download pay stub PDF"
+                        class="px-4 py-2 bg-construction-orange hover:bg-yellow-600 text-white rounded-md text-sm font-medium"
+                    >
+                        <i class="fas fa-download mr-2"></i>Descargar Comprobante
+                    </button>
+                    <button 
+                        data-event="click:closePayroll"
+                        class="px-4 py-2 border border-gray-300 rounded-md text-sm font-medium text-gray-700 hover:bg-gray-50"
+                    >
+                        Cerrar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: RequestModals -->
+
+    <!-- JavaScript for Demo Functionality -->
+    <script>
+    (function() {
+        // TODO: Implement business logic, API calls, or state management
+        
+        // Demo navigation between screens
+        let currentView = 'login';
+        
+        function showView(viewName) {
+            // Hide all views
+            document.getElementById('loginPage').classList.add('hidden');
+            document.getElementById('employeeDashboard').classList.add('hidden');
+            document.getElementById('hrDashboard').classList.add('hidden');
+            
+            // Show selected view
+            if (viewName === 'employee') {
+                document.getElementById('employeeDashboard').classList.remove('hidden');
+            } else if (viewName === 'hr') {
+                document.getElementById('hrDashboard').classList.remove('hidden');
+            } else {
+                document.getElementById('loginPage').classList.remove('hidden');
+            }
+            currentView = viewName;
+        }
+        
+        // Demo login functionality
+        document.querySelector('#loginPage form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const email = document.querySelector('#email').value;
+            
+            // Simple demo logic for different user types
+            if (email.includes('hr') || email.includes('rrhh')) {
+                showView('hr');
+            } else {
+                showView('employee');
+            }
+        });
+        
+        // Modal management
+        function showModal(modalId) {
+            document.getElementById(modalId).classList.remove('hidden');
+        }
+        
+        function hideModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+        
+        // Employee dashboard interactions
+        document.addEventListener('click', function(e) {
+            const target = e.target.closest('[data-event]');
+            if (!target) return;
+            
+            const event = target.getAttribute('data-event');
+            
+            switch(event) {
+                case 'click:openCertificateRequest':
+                    showModal('certificateRequestModal');
+                    break;
+                case 'click:openIDRequest':
+                    showModal('idRequestModal');
+                    break;
+                case 'click:openPayroll':
+                    showModal('payrollModal');
+                    break;
+                case 'click:openVacationRequest':
+                    // TODO: Implement vacation request modal
+                    alert('Funcionalidad de vacaciones en desarrollo');
+                    break;
+                case 'click:closeCertificateRequest':
+                    hideModal('certificateRequestModal');
+                    break;
+                case 'click:closeIdRequest':
+                    hideModal('idRequestModal');
+                    break;
+                case 'click:closePayroll':
+                    hideModal('payrollModal');
+                    break;
+                case 'click:closeProfile':
+                    hideModal('employeeProfileModal');
+                    break;
+                case 'click:logout':
+                    showView('login');
+                    break;
+                case 'click:showEmployees':
+                    showModal('employeeProfileModal');
+                    break;
+            }
+        });
+        
+        // Initialize charts for HR dashboard
+        if (typeof Chart !== 'undefined') {
+            // Requests Chart
+            const requestsCtx = document.getElementById('requestsChart');
+            if (requestsCtx) {
+                new Chart(requestsCtx, {
+                    type: 'line',
+                    data: {
+                        labels: ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun'],
+                        datasets: [{
+                            label: 'Solicitudes',
+                            data: [12, 19, 15, 25, 22, 18],
+                            borderColor: '#1e40af',
+                            backgroundColor: 'rgba(30, 64, 175, 0.1)',
+                            tension: 0.1
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                display: false
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            }
+            
+            // Departments Chart
+            const departmentsCtx = document.getElementById('departmentsChart');
+            if (departmentsCtx) {
+                new Chart(departmentsCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Construcción', 'Ingeniería', 'Administración', 'RRHH'],
+                        datasets: [{
+                            data: [120, 85, 35, 7],
+                            backgroundColor: [
+                                '#f59e0b',
+                                '#1e40af',
+                                '#10b981',
+                                '#8b5cf6'
+                            ]
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        plugins: {
+                            legend: {
+                                position: 'bottom'
+                            }
+                        }
+                    }
+                });
+            }
+        }
+        
+        // Form submissions
+        document.addEventListener('submit', function(e) {
+            const form = e.target;
+            if (form.hasAttribute('data-mock')) {
+                e.preventDefault();
+                // TODO: Implement actual form submission logic
+                console.log('Form submitted:', new FormData(form));
+                
+                // Show success message or redirect
+                if (form.closest('#certificateRequestModal')) {
+                    hideModal('certificateRequestModal');
+                    alert('Solicitud de carta laboral enviada correctamente');
+                } else if (form.closest('#idRequestModal')) {
+                    hideModal('idRequestModal');
+                    alert('Solicitud de carnet enviada correctamente');
+                } else if (form.closest('#employeeProfileModal')) {
+                    hideModal('employeeProfileModal');
+                    alert('Perfil de empleado actualizado correctamente');
+                }
+            }
+        });
+        
+    })();
+    </script>
+</body>
+</html>
